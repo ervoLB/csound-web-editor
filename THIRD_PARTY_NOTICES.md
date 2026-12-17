@@ -18,6 +18,13 @@ lines used for autocomplete and hover help) is derived from the Csound
 Reference Manual (https://csound.com/docs/manual/). The manual is distributed by
 the Csound project under its own license; see the manual's copyright page.
 
+## Personal Csound Portfolio (MIT)
+
+Parts of the player, editor and Csound engine were originally developed in the
+personal Csound Portfolio project (https://github.com/ervoLB/csound-portfolio)
+and are reused here under its MIT licence. The portfolio's MIT copyright notice
+applies to those portions.
+
 ## npm packages
 
 React, CodeMirror and the other packages listed in `package.json` are

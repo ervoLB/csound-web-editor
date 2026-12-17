@@ -3,6 +3,8 @@
  * the pure-JS Csound core used by checks/tests, and release metadata.
  * No DOM APIs, CSS or Vite query imports are pulled in here.
  */
+import release from './player/engine/csoundRelease.json';
+
 export { CsoundCore } from './player/engine/csound-worklet.js';
 export { prepareCsd, filterAuthorOptions, forcedOptions } from './player/engine/csdOptions';
 export type { PrepareCsdOptions, PreparedCsd } from './player/engine/csdOptions';
@@ -16,4 +18,6 @@ export { parseWidgets, inputChannelDefaults, outputChannels } from './player/met
 export { extractLiteralChannelName } from './player/meta/chnChannel';
 export { WIDGET_TYPES } from './player/meta/types';
 export type { InstrumentMeta, MetaIssue, WidgetDef, WidgetType, WidgetParseResult, InstrumentParseResult } from './player/meta/types';
-export { default as csoundRelease } from './player/engine/csoundRelease.json';
+
+/** Pinned official Csound WASM release metadata. */
+export const csoundRelease: { version: string; wasmUrl: string; bytes: number } = release;

@@ -23,11 +23,13 @@ test('loads the editor and examples, plays audio and loads the WASM once', async
   await expect.poll(() => wasmRequests.length, { timeout: 60_000 }).toBe(1);
   expect(wasmRequests[0]).toContain('unpkg.com/@csound/wasm-bin@7.0.0/lib/csound.wasm');
 
-  // A different example updates the editor and widget board.
+  // A different example updates the editor and widget board and stops this player's sound.
   await page.locator('.cswe-item').filter({ hasText: 'Level Meter' }).click();
   await expect(page.locator('.cswe-doc-name')).toContainText('Level Meter');
   await expect(page.locator('.cp-meter')).toHaveCount(1);
-  await expect(page.locator('.cp-status').first()).toContainText('Playing');
+  await expect(page.locator('.cp-status').first()).toContainText('Stopped');
+  await page.getByRole('button', { name: /^Play$/ }).click();
+  await expect(page.locator('.cp-status').first()).toContainText('Playing', { timeout: 60_000 });
   expect(wasmRequests).toHaveLength(1);
   expect(errors).toEqual([]);
 });
@@ -146,6 +148,107 @@ test('runs from the editor keyboard shortcut and supports a second namespace-les
       }),
     )
     .toBe(true);
+});
+
+test('traps and restores dialog focus inside the shadow root', async ({ page }) => {
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const activeTag = await page.evaluate(() => {
+    const root = document.querySelector('csound-web-editor')?.shadowRoot;
+    return root?.activeElement?.tagName ?? null;
+  });
+  expect(activeTag).toBe('INPUT');
+  await page.keyboard.press('Shift+Tab');
+  const trapped = await dialog.evaluate((el) => el.contains(el.getRootNode() && (el.getRootNode() as ShadowRoot).activeElement));
+  expect(trapped).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  const restored = await page.evaluate(() => {
+    const root = document.querySelector('csound-web-editor')?.shadowRoot;
+    return root?.activeElement?.textContent?.trim() ?? null;
+  });
+  expect(restored).toBe('Save');
+});
+
+test('saving keeps editor undo history and a failed load keeps the current document', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openEditor(page);
+  const content = page.locator('.cm-content');
+  await content.click();
+  await page.keyboard.type('; keepundo ');
+  await expect(page.locator('.cswe-dirty')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('input').fill('undo.csd');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await content.click();
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
+  await expect(content).not.toContainText('; keepundo');
+
+  // Inject an invalid saved CSD and try to open it: current document stays visible.
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'cswe:files:v1',
+      JSON.stringify({ version: 1, files: [{ id: 'bad', name: 'bad.csd', code: 'not a csd', createdAt: 1, updatedAt: 1 }] }),
+    );
+  });
+  await page.reload();
+  await content.waitFor({ timeout: 20_000 });
+  await page.locator('.cswe-saved-file .cswe-item').click();
+  await expect(page.locator('.cswe-notice')).toContainText('not a CSD');
+  await expect(page.locator('.cswe-doc-name')).toContainText('Basic Synth');
+  await expect(content).toContainText('<CsoundSynthesizer>');
+  expect(errors).toEqual([]);
+});
+
+test('rejects duplicate save names and keeps the file identity across a save retry', async ({ page }) => {
+  await openEditor(page);
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  await save.click();
+  let dialog = page.getByRole('dialog');
+  await dialog.locator('input').fill('first.csd');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.locator('.cswe-saved-file')).toHaveCount(1);
+
+  // New document with the same name is rejected instead of creating a duplicate.
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await expect(page.locator('.cswe-doc-name')).toContainText('Untitled');
+  await save.click();
+  dialog = page.getByRole('dialog');
+  await dialog.locator('input').fill('first.csd');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog.locator('.cswe-form-error')).toContainText('already exists');
+  await dialog.locator('input').fill('second.csd');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.locator('.cswe-saved-file')).toHaveCount(2);
+
+  // Make the next localStorage write fail once; saving an open file and retrying updates the same entry.
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    let failOnce = true;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (failOnce && key === 'cswe:files:v1') {
+        failOnce = false;
+        throw new DOMException('QuotaExceededError');
+      }
+      return original.call(this, key, value);
+    };
+  });
+  await page.locator('.cm-content').click();
+  await page.keyboard.type('; retry ');
+  await save.click();
+  dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.cswe-form-error')).toContainText('could not be saved');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const files = await page.evaluate(() => JSON.parse(localStorage.getItem('cswe:files:v1') || '{}').files);
+  expect(files).toHaveLength(2);
+  expect(files.filter((f: { name: string }) => f.name === 'second.csd')).toHaveLength(1);
+  expect(files.find((f: { name: string }) => f.name === 'second.csd').code).toContain('; retry');
 });
 
 test('toggles theme inside the component and remembers it for a storage namespace', async ({ page }) => {

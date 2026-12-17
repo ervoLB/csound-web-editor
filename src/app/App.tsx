@@ -71,7 +71,7 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
   const [baseline, setBaseline] = useState('');
   const [code, setCode] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [saveDialog, setSaveDialog] = useState<{ name: string; error?: string } | null>(null);
+  const [saveDialog, setSaveDialog] = useState<{ id?: string; name: string; error?: string } | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<PendingConfirm | null>(null);
   const [status, setStatus] = useState('');
   const [loadNotice, setLoadNotice] = useState('');
@@ -113,6 +113,10 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
   const loadDocument = useCallback(async (doc: ActiveDocument, text: string, title: string) => {
     const player = playerRef.current;
     if (!player) return false;
+    if (!isCsd(text)) {
+      setLoadNotice('That file is not a CSD (missing <CsoundSynthesizer> or <CsInstruments>). The current document was kept.');
+      return false;
+    }
     const seq = ++loadSeq.current;
     setLoadNotice('');
     const ok = await player.load({ code: text, title });
@@ -180,7 +184,7 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
   };
 
   const openSaveDialog = () => {
-    if (!store) return;
+    if (!store || !code) return;
     if (active?.kind === 'file') {
       saveToFile(active.file.id, active.file.name);
       return;
@@ -202,6 +206,7 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
       return true;
     } catch (error) {
       setSaveDialog((prev) => ({
+        id: prev?.id ?? id,
         name: prev?.name ?? name,
         error: error instanceof Error ? error.message : String(error),
       }));
@@ -212,7 +217,7 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
   const submitSave = (event: FormEvent) => {
     event.preventDefault();
     if (!saveDialog) return;
-    const ok = saveToFile(undefined, saveDialog.name);
+    const ok = saveToFile(saveDialog.id, saveDialog.name);
     if (ok) setSaveDialog(null);
   };
 
@@ -395,7 +400,7 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
                 New
               </button>
               {store && (
-                <button type="button" className="cp-btn cp-btn--primary" onClick={openSaveDialog} title="Save file (Ctrl/⌘ + S)">
+                <button type="button" className="cp-btn cp-btn--primary" onClick={openSaveDialog} disabled={!code} title="Save file (Ctrl/⌘ + S)">
                   Save
                 </button>
               )}

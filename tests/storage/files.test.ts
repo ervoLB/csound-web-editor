@@ -37,6 +37,17 @@ describe('file store', () => {
     expect(store.list().map((f) => f.id)).toEqual([first.id]);
   });
 
+  it('rejects duplicate file names and allows updating the same file', () => {
+    const storage = memoryStorage();
+    const store = createFileStore('dupes', storage);
+    const first = store.save({ name: 'dup.csd', code: 'one' });
+    expect(() => store.save({ name: 'dup.csd', code: 'two' })).toThrow(/already exists/i);
+    const updated = store.save({ id: first.id, name: 'dup.csd', code: 'three' });
+    expect(updated.id).toBe(first.id);
+    expect(store.list()).toHaveLength(1);
+    expect(store.get(first.id)?.code).toBe('three');
+  });
+
   it('uses a versioned key inside its own namespace', () => {
     const storage = memoryStorage();
     const store = createFileStore('embed-a', storage);

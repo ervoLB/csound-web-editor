@@ -93,9 +93,9 @@ export function prepareCsd(csd: string, opts: PrepareCsdOptions): PreparedCsd {
   let authorOptions = '';
   const out = csd.replace(optionsRe, (_block, open: string, inner: string, close: string) => {
     authorOptions += ` ${inner}`;
-    // Csound's CSD parser fails on a single-line empty <CsOptions></CsOptions>
-    // tag, so replace an inline block with a one-line comment (same line count).
-    if (!inner.includes('\n')) return `;${inner.replace(/[^\n]/g, '')}`;
+    // Csound's CSD parser fails on a single-line <CsOptions> tag (even an empty
+    // one), so remove the inline block, leaving a blank line of the same length.
+    if (!inner.includes('\n')) return ' '.repeat(open.length + inner.length + close.length);
     return `${open}${inner.replace(/[^\n]/g, '')}${close}`;
   });
   const { kept, removed } = filterAuthorOptions(authorOptions);

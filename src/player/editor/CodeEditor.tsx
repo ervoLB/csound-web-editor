@@ -6,7 +6,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import { bracketMatching, indentUnit } from '@codemirror/language';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
-import { EditorState, Prec, type Extension } from '@codemirror/state';
+import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state';
 import {
   drawSelection,
   EditorView,
@@ -156,10 +156,18 @@ export function CodeEditor({
 }: CodeEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const extensionsRef = useRef<Extension[]>([]);
+  const baseExtensionsRef = useRef<Extension[]>([]);
+  const ariaLabelCompartment = useRef(new Compartment());
+  const readOnlyCompartment = useRef(new Compartment());
+  const ariaLabelRef = useRef(ariaLabel);
+  ariaLabelRef.current = ariaLabel;
+  const readOnlyRef = useRef(readOnly);
+  readOnlyRef.current = readOnly;
   const seenDocumentKey = useRef(documentKey);
   const callbacks = useRef({ onChange, onRun, onFocusChange });
   callbacks.current = { onChange, onRun, onFocusChange };
+
+  const contentAttributes = (label: string) => EditorView.contentAttributes.of({ 'aria-label': label, tabindex: '0' });
 
   useEffect(() => {
     const extensions: Extension[] = [
@@ -179,9 +187,6 @@ export function CodeEditor({
       csound(),
       editorTheme,
       EditorView.lineWrapping,
-      // Explicit tabindex: keyboard users can always reach (and scroll) the code.
-      EditorView.contentAttributes.of({ 'aria-label': ariaLabel, tabindex: '0' }),
-      EditorState.readOnly.of(readOnly),
       Prec.highest(
         keymap.of([
           {
@@ -200,16 +205,36 @@ export function CodeEditor({
         if (update.focusChanged) callbacks.current.onFocusChange?.(update.view.hasFocus);
       }),
     ];
-    extensionsRef.current = extensions;
-    const v = new EditorView({ state: EditorState.create({ doc: value, extensions }), parent: host.current! });
+    baseExtensionsRef.current = extensions;
+    const initialExtensions = [
+      ...extensions,
+      // Explicit tabindex: keyboard users can always reach (and scroll) the code.
+      ariaLabelCompartment.current.of(contentAttributes(ariaLabelRef.current)),
+      readOnlyCompartment.current.of(EditorState.readOnly.of(readOnlyRef.current)),
+    ];
+    const v = new EditorView({ state: EditorState.create({ doc: value, extensions: initialExtensions }), parent: host.current! });
     view.current = v;
     return () => {
       v.destroy();
       view.current = null;
     };
-    // The editor is created once; value/diagnostics are synced by the effects below.
+    // The editor is created once; props, value and diagnostics are synced by the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ariaLabel, readOnly]);
+  }, []);
+
+  // A new label or read-only flag reconfigures the existing editor without
+  // destroying undo history, cursor or focus.
+  useEffect(() => {
+    const v = view.current;
+    if (!v) return;
+    v.dispatch({ effects: ariaLabelCompartment.current.reconfigure(contentAttributes(ariaLabel)) });
+  }, [ariaLabel]);
+
+  useEffect(() => {
+    const v = view.current;
+    if (!v) return;
+    v.dispatch({ effects: readOnlyCompartment.current.reconfigure(EditorState.readOnly.of(readOnly)) });
+  }, [readOnly]);
 
   // Loading another file creates a fresh editor state, so Undo cannot bring back
   // text from the previous document.
@@ -217,7 +242,16 @@ export function CodeEditor({
     const v = view.current;
     if (!v || documentKey === seenDocumentKey.current) return;
     seenDocumentKey.current = documentKey;
-    v.setState(EditorState.create({ doc: value, extensions: extensionsRef.current }));
+    v.setState(
+      EditorState.create({
+        doc: value,
+        extensions: [
+          ...baseExtensionsRef.current,
+          ariaLabelCompartment.current.of(contentAttributes(ariaLabelRef.current)),
+          readOnlyCompartment.current.of(EditorState.readOnly.of(readOnlyRef.current)),
+        ],
+      }),
+    );
   }, [documentKey, value]);
 
   // External value changes (reset code, programmatic replacements) replace the document.

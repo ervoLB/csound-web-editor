@@ -375,6 +375,11 @@ export const PlayerShell = forwardRef<PlayerHandle, PlayerShellProps>(function P
         claimEngine(id);
         if (engine.busy) await engine.stop();
         if (token !== loadToken.current) return false; // a newer load started while stopping
+      } else if (engineOwner() === id && engine.busy) {
+        // An editor that loads without claiming the engine must still stop its own
+        // playback when it switches to a different document; other players are left alone.
+        await engine.stop();
+        if (token !== loadToken.current) return false;
       }
       const a = analyse(text);
       store.reset(inputChannelDefaults(a.widgets));

@@ -320,11 +320,11 @@ describe('prepareCsd', () => {
   });
 
   it('blanks an inline CsOptions block without changing the line count', () => {
-    // Csound's parser rejects an empty single-line <CsOptions></CsOptions> tag, so
-    // the inline block is replaced by a same-length comment instead.
+    // Csound's parser rejects a single-line <CsOptions> tag, so the inline block is
+    // replaced by blank spaces (same line count, no comment swallowing other tags).
     const csd = '<CsoundSynthesizer>\n<CsOptions>-odac -m0</CsOptions>\n</CsoundSynthesizer>';
     const result = prepareCsd(csd, { sampleRate: 48000, midi: false });
-    expect(result.csd).toBe('<CsoundSynthesizer>\n;\n</CsoundSynthesizer>');
+    expect(result.csd).toBe('<CsoundSynthesizer>\n' + ' '.repeat('<CsOptions>-odac -m0</CsOptions>'.length) + '\n</CsoundSynthesizer>');
     expect(lineCount(result.csd)).toBe(lineCount(csd));
     expect(result.options).toEqual([...BASE_FORCED, '--sample-rate=48000', '-m0']);
     expect(result.removed).toEqual(['-odac']);

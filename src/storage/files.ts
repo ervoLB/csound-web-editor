@@ -109,6 +109,8 @@ export function createFileStore(namespace = DEFAULT_FILES_NAMESPACE, storage?: S
       if (!cleanName) throw new Error('Enter a file name.');
       const files = read();
       const now = Date.now();
+      const duplicate = files.find((f) => f.name === cleanName && f.id !== id);
+      if (duplicate) throw new Error(`A saved file named "${cleanName}" already exists.`);
       const existingIndex = id ? files.findIndex((f) => f.id === id) : -1;
       let saved: SavedFile;
       if (existingIndex >= 0) {

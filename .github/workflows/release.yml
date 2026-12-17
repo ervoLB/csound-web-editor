@@ -1,0 +1,38 @@
+# Packages the library and attaches the npm tarball to a GitHub Release.
+# Create a tag like v0.1.0 and push it, or run this workflow manually with a tag name.
+name: Release package
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to attach the package to (e.g. v0.1.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:lib
+      - name: Pack the package
+        run: npm pack
+      - name: Upload tarball to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Csound Web Editor $TAG" --generate-notes
+          gh release upload "$TAG" csound-web-editor-*.tgz --clobber

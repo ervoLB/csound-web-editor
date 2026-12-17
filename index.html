@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Csound Web Editor</title>
+    <meta name="description" content="A fast Csound code editor in your browser, with examples, widgets and browser file saving." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232d58cf'/%3E%3Cpath d='M5 17c3-9 5-9 7 0s4 9 7 0 5-9 8 0' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #f6f7f9;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background: #0f1216;
+        }
+      }
+      csound-web-editor {
+        display: block;
+        height: 100vh;
+      }
+      noscript {
+        display: block;
+        padding: 24px;
+        font: 15px/1.5 system-ui, sans-serif;
+        color: #161a21;
+      }
+    </style>
+  </head>
+  <body>
+    <csound-web-editor storage-namespace="cswe"></csound-web-editor>
+    <noscript>Csound Web Editor needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

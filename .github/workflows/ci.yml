@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Cache Csound wasm
+        uses: actions/cache@v4
+        with:
+          path: .cache/csound
+          key: csound-${{ hashFiles('src/player/engine/csoundRelease.json') }}
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:lib
+      - name: Check the packed tarball in a consumer app
+        run: npm run check:consumer
+      - name: Build the demo
+        run: npm run build:demo
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npm run test:e2e

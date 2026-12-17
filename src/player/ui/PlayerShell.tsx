@@ -284,6 +284,13 @@ export const PlayerShell = forwardRef<PlayerHandle, PlayerShellProps>(function P
         qwertyReleaseAll(qwerty.current, () => {});
       }
     });
+    // Reconcile ownership in case this player claimed the engine before the
+    // effect subscribed (e.g. play() immediately after mount).
+    if (engineOwner() === id) {
+      setIsOwner(true);
+      setEngineState(engine.state);
+      setEngineError(engine.error);
+    }
     const offWasm = onWasmProgress((p) => setWasmPct(p.status === 'loading' ? Math.round(p.fraction * 100) : null));
     return () => {
       offState();

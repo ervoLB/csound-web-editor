@@ -60,6 +60,20 @@
   .cp-editor .cm-editor {
     height: 100%;
   }
+  /* The active-line background is painted above CodeMirror's selection layer,
+     which hides selection highlights on the cursor line. Let the selection show. */
+  .cp-editor .cm-editor.cm-has-selection .cm-activeLine,
+  .cp-editor .cm-editor.cm-has-selection .cm-activeLineGutter {
+    background-color: transparent !important;
+  }
+  .cm-meta-ellipsis {
+    padding: 0 1px;
+    color: var(--cp-syn-meta, inherit);
+    background-color: var(--cp-syn-meta-bg, transparent);
+    border-bottom: 1px dotted currentColor;
+    cursor: pointer;
+    user-select: none;
+  }
 
   .cp-editor-doc {
     display: flex;

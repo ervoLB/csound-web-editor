@@ -21,6 +21,7 @@ import { useEffect, useRef } from 'react';
 import { csound } from './csoundLanguage';
 import { metaCompletionSource, opcodeCompletionSource } from './completions';
 import { lookupOpcode, manualUrl } from './opcodeCatalog';
+import { metaTruncation } from './metaTruncation';
 
 export interface EditorDiagnostic {
   line: number;
@@ -144,6 +145,12 @@ function toCmDiagnostics(state: EditorState, diagnostics: EditorDiagnostic[]): D
   return out;
 }
 
+/** Used by CSS so the active-line overlay never covers a selection (works without :has()). */
+function syncSelectionClass(editor: EditorView): void {
+  const hasSelection = editor.state.selection.ranges.some((range) => !range.empty);
+  editor.dom.classList.toggle('cm-has-selection', hasSelection);
+}
+
 export function CodeEditor({
   value,
   onChange,
@@ -185,6 +192,7 @@ export function CodeEditor({
       lintGutter(),
       opcodeHover,
       csound(),
+      metaTruncation(),
       editorTheme,
       EditorView.lineWrapping,
       Prec.highest(
@@ -203,6 +211,7 @@ export function CodeEditor({
       EditorView.updateListener.of((update) => {
         if (update.docChanged) callbacks.current.onChange?.(update.state.doc.toString());
         if (update.focusChanged) callbacks.current.onFocusChange?.(update.view.hasFocus);
+        if (update.docChanged || update.selectionSet) syncSelectionClass(update.view);
       }),
     ];
     baseExtensionsRef.current = extensions;
@@ -252,6 +261,7 @@ export function CodeEditor({
         ],
       }),
     );
+    syncSelectionClass(v);
   }, [documentKey, value]);
 
   // External value changes (reset code, programmatic replacements) replace the document.

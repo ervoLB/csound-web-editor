@@ -55,6 +55,14 @@
   .cp-toolbar__spacer {
     flex: 1 1 0;
   }
+  .cp-toolbar__separator {
+    flex: none;
+    align-self: center;
+    width: 1px;
+    height: 20px;
+    margin: 0 3px;
+    background: var(--cp-border);
+  }
   .cp-toolbar__group {
     display: flex;
     flex-wrap: wrap;

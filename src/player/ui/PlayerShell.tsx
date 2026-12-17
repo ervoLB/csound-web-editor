@@ -14,6 +14,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from 'react';
 import { CsoundEngine, type EngineState, type PlayResult } from '../engine/CsoundEngine';
 import { classifyLine, diagnosticsFromLog, type LogDiagnostic } from '../engine/csoundLog';
@@ -59,6 +60,18 @@ export interface PlayerShellProps {
   onEvent?: (type: PlayerEventType, detail: Record<string, unknown>) => void;
   /** Called whenever the editor document changes (typing, reset, loading a file). */
   onCodeChange?: (code: string) => void;
+  /** Extra controls shown at the start of the toolbar (followed by a separator). */
+  leadingActions?: ReactNode;
+  /** When set, replaces the toolbar Download button with a File menu. */
+  fileMenu?: PlayerFileMenu;
+}
+
+export interface PlayerFileMenu {
+  onNew?: () => void;
+  onSave?: () => void;
+  onOpen?: () => void;
+  onDownload?: () => void;
+  canSave?: boolean;
 }
 
 export type LoadSource = string | { code: string; title?: string; url?: string };
@@ -617,8 +630,25 @@ export const PlayerShell = forwardRef<PlayerHandle, PlayerShellProps>(function P
   if (boardVisible && editorVisible) {
     moreItems.push({ label: boardPos === 'right' ? 'Controls below the code' : 'Controls next to the code', onSelect: toggleBoardPos });
   }
-  moreItems.push({ label: 'Download .csd', title: 'Download the CSD file (with your edits)', onSelect: download, disabled: !code });
+  if (!props.fileMenu) {
+    moreItems.push({ label: 'Download .csd', title: 'Download the CSD file (with your edits)', onSelect: download, disabled: !code });
+  }
   if (edited) moreItems.push({ label: 'Reset code', title: 'Undo all edits', onSelect: () => updateCode(original) });
+
+  const fileItems: MoreMenuItem[] = [];
+  if (props.fileMenu) {
+    const menu = props.fileMenu;
+    if (menu.onNew) fileItems.push({ label: 'New', onSelect: menu.onNew });
+    if (menu.onSave) fileItems.push({ label: 'Save', title: 'Save file (Ctrl/⌘ + S)', onSelect: menu.onSave, disabled: menu.canSave === false || !code });
+    if (menu.onOpen) fileItems.push({ label: 'Open', title: 'Open a .csd file from your computer', onSelect: menu.onOpen });
+    fileItems.push({ label: 'Download', title: 'Download the CSD file (with your edits)', onSelect: menu.onDownload ?? download, disabled: !code });
+  }
+  const leading = props.leadingActions ? (
+    <>
+      {props.leadingActions}
+      <span className="cp-toolbar__separator" aria-hidden="true" />
+    </>
+  ) : null;
 
   const isMac = typeof navigator !== 'undefined' && /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent);
 
@@ -633,17 +663,20 @@ export const PlayerShell = forwardRef<PlayerHandle, PlayerShellProps>(function P
     >
       {minimal ? (
         <div className="cp-toolbar" role="toolbar" aria-label="Player controls">
+          {leading}
           {transport}
           {applyButton}
           <div className="cp-toolbar__spacer" />
           <div className="cp-toolbar__group">
             {codeButton}
             {outputButton}
+            {props.fileMenu && <MoreMenu label="File" items={fileItems} />}
             <MoreMenu items={moreItems}>{volumeControl}</MoreMenu>
           </div>
         </div>
       ) : (
         <div className="cp-toolbar" role="toolbar" aria-label="Player controls">
+          {leading}
           {transport}
           {applyButton}
           <div className="cp-toolbar__title">
@@ -678,9 +711,13 @@ export const PlayerShell = forwardRef<PlayerHandle, PlayerShellProps>(function P
               </button>
             )}
             {outputButton}
-            <button type="button" className="cp-btn cp-btn--ghost" onClick={download} disabled={!code} title="Download the CSD file (with your edits)">
-              Download
-            </button>
+            {props.fileMenu ? (
+              <MoreMenu label="File" items={fileItems} />
+            ) : (
+              <button type="button" className="cp-btn cp-btn--ghost" onClick={download} disabled={!code} title="Download the CSD file (with your edits)">
+                Download
+              </button>
+            )}
             {edited && (
               <button type="button" className="cp-btn cp-btn--ghost" onClick={() => updateCode(original)} title="Undo all edits">
                 Reset code

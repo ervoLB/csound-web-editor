@@ -25,6 +25,8 @@ interface PendingConfirm {
   onConfirm: () => void;
 }
 
+type LayoutName = 'panel' | 'manpage';
+
 function initialTheme(storageNamespace: string | null): 'light' | 'dark' | null {
   if (!storageNamespace) return null;
   try {
@@ -35,9 +37,26 @@ function initialTheme(storageNamespace: string | null): 'light' | 'dark' | null 
   }
 }
 
+function initialLayout(storageNamespace: string | null): LayoutName {
+  if (!storageNamespace) return 'panel';
+  try {
+    return globalThis.localStorage?.getItem(`${storageNamespace}:layout`) === 'manpage' ? 'manpage' : 'panel';
+  } catch {
+    return 'panel';
+  }
+}
+
 function systemDark(): boolean {
   try {
     return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  } catch {
+    return false;
+  }
+}
+
+function isNarrowScreen(): boolean {
+  try {
+    return globalThis.matchMedia?.('(max-width: 900px)').matches ?? false;
   } catch {
     return false;
   }
@@ -66,11 +85,12 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
   const initialized = useRef(false);
 
   const [theme, setTheme] = useState<'light' | 'dark' | null>(() => initialTheme(namespace));
+  const [layout, setLayout] = useState<LayoutName>(() => initialLayout(namespace));
   const [files, setFiles] = useState<SavedFile[]>(() => store?.list() ?? []);
   const [active, setActive] = useState<ActiveDocument | null>(null);
   const [baseline, setBaseline] = useState('');
   const [code, setCode] = useState('');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => !isNarrowScreen());
   const [saveDialog, setSaveDialog] = useState<{ id?: string; name: string; error?: string } | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<PendingConfirm | null>(null);
   const [status, setStatus] = useState('');
@@ -110,6 +130,16 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
     applyTheme(current === 'dark' ? 'light' : 'dark');
   };
 
+  const applyLayout = (next: LayoutName) => {
+    setLayout(next);
+    if (!namespace) return;
+    try {
+      globalThis.localStorage?.setItem(`${namespace}:layout`, next);
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
   const loadDocument = useCallback(async (doc: ActiveDocument, text: string, title: string) => {
     const player = playerRef.current;
     if (!player) return false;
@@ -128,7 +158,7 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
     setActive(doc);
     setBaseline(text);
     setCode(text);
-    setSidebarOpen(false);
+    if (isNarrowScreen()) setSidebarOpen(false);
     return true;
   }, []);
 
@@ -277,6 +307,7 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
     <div
       className={`cswe-app cp-theme${effectiveDark ? ' cswe-app--dark' : ''}`}
       data-theme={theme ?? undefined}
+      data-layout={layout}
       onKeyDown={onKeyDown}
     >
       <header className="cswe-header">
@@ -287,25 +318,30 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
               <path d="M5 17c3-9 5-9 7 0s4 9 7 0 5-9 8 0" fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round" />
             </svg>
           </span>
-          <div>
+          <div className="cswe-heading">
             <h1 className="cswe-title">Csound Web Editor</h1>
             <p className="cswe-subtitle">Write Csound, turn knobs and hear it in your browser.</p>
           </div>
         </div>
         <div className="cswe-header__actions">
-          <button
-            type="button"
-            className="cswe-icon-btn cswe-sidebar-toggle"
-            aria-expanded={sidebarOpen}
-            aria-controls="cswe-sidebar"
-            onClick={() => setSidebarOpen((o) => !o)}
-          >
-            Library
-          </button>
           <a className="cswe-link" href="https://github.com/ervoLB/csound-web-editor" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
-          <button type="button" className="cswe-icon-btn" onClick={toggleTheme} aria-label={effectiveDark ? 'Switch to light theme' : 'Switch to dark theme'} title="Theme">
+          <div className="cswe-layout-switch" role="group" aria-label="Theme">
+            <button type="button" className="cswe-layout-btn" aria-pressed={layout === 'panel'} onClick={() => applyLayout('panel')}>
+              Panel
+            </button>
+            <button type="button" className="cswe-layout-btn" aria-pressed={layout === 'manpage'} onClick={() => applyLayout('manpage')}>
+              Manpage
+            </button>
+          </div>
+          <button
+            type="button"
+            className="cswe-icon-btn cswe-theme-btn"
+            onClick={toggleTheme}
+            aria-label={effectiveDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            title="Light / dark"
+          >
             {effectiveDark ? (
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <circle cx="12" cy="12" r="4.5" fill="currentColor" />
@@ -321,9 +357,46 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
       </header>
 
       <div className="cswe-body">
-        <aside id="cswe-sidebar" className={`cswe-sidebar${sidebarOpen ? ' is-open' : ''}`} aria-label="Examples and saved files">
-          <section className="cswe-section">
-            <h2 className="cswe-section__title">Examples</h2>
+        <aside
+          id="cswe-sidebar"
+          className={`cswe-sidebar${sidebarOpen ? ' is-open' : ''}`}
+          aria-label="Examples and saved files"
+          hidden={!sidebarOpen}
+        >
+          {store && (
+            <details className="cswe-section">
+              <summary className="cswe-section__summary">
+                <span>Saved files</span>
+                <span className="cswe-section__count">{files.length}</span>
+              </summary>
+              {files.length === 0 ? (
+                <p className="cswe-empty">No saved files yet. Use File → Save to keep a copy in this browser.</p>
+              ) : (
+                <ul className="cswe-list">
+                  {files.map((file) => {
+                    const selected = active?.kind === 'file' && active.file.id === file.id;
+                    return (
+                      <li key={file.id} className={`cswe-saved-file${selected ? ' is-active' : ''}`}>
+                        <button type="button" className={`cswe-item cswe-item--file${selected ? ' is-active' : ''}`} aria-current={selected ? 'true' : undefined} onClick={() => selectFile(file)}>
+                          <span className="cswe-item__title">{file.name}</span>
+                          <span className="cswe-item__desc">Saved {new Date(file.updatedAt).toLocaleString()}</span>
+                        </button>
+                        <button type="button" className="cswe-icon-btn cswe-delete" aria-label={`Delete ${file.name}`} title="Delete" onClick={() => deleteFile(file)}>
+                          ×
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </details>
+          )}
+
+          <details className="cswe-section">
+            <summary className="cswe-section__summary">
+              <span>Examples</span>
+              <span className="cswe-section__count">{EXAMPLES.length}</span>
+            </summary>
             <ul className="cswe-list">
               {EXAMPLES.map((example) => {
                 const selected = active?.kind === 'example' && active.example.id === example.id;
@@ -351,99 +424,64 @@ export function App({ initialSrc, storageNamespace }: AppProps) {
                 );
               })}
             </ul>
-          </section>
-
-          {store && (
-            <section className="cswe-section">
-              <h2 className="cswe-section__title">Saved files</h2>
-              {files.length === 0 ? (
-                <p className="cswe-empty">No saved files yet. Press Save to keep a copy in this browser.</p>
-              ) : (
-                <ul className="cswe-list">
-                  {files.map((file) => {
-                    const selected = active?.kind === 'file' && active.file.id === file.id;
-                    return (
-                      <li key={file.id} className={`cswe-saved-file${selected ? ' is-active' : ''}`}>
-                        <button type="button" className="cswe-item cswe-item--file" aria-current={selected ? 'true' : undefined} onClick={() => selectFile(file)}>
-                          <span className="cswe-item__title">{file.name}</span>
-                          <span className="cswe-item__desc">Saved {new Date(file.updatedAt).toLocaleString()}</span>
-                        </button>
-                        <button type="button" className="cswe-icon-btn cswe-delete" aria-label={`Delete ${file.name}`} title="Delete" onClick={() => deleteFile(file)}>
-                          ×
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          )}
-
-          <p className="cswe-sidebar__note">
-            Files are saved only in this browser, when you press <strong>Save</strong>. Nothing is sent to a server.
-          </p>
+          </details>
         </aside>
 
         <main className="cswe-main">
-          <div className="cswe-actions" role="toolbar" aria-label="File actions">
-            <span className="cswe-doc-name" title={active ? docLabel(active) : ''}>
-              {active ? docLabel(active) : 'Loading…'}
-              {dirty && (
-                <span className="cswe-dirty" title="Unsaved changes">
-                  {' '}
-                  •
-                </span>
-              )}
-            </span>
-            <div className="cswe-actions__buttons">
-              <button type="button" className="cp-btn" onClick={newDocument}>
-                New
-              </button>
-              {store && (
-                <button type="button" className="cp-btn cp-btn--primary" onClick={openSaveDialog} disabled={!code} title="Save file (Ctrl/⌘ + S)">
-                  Save
-                </button>
-              )}
-              <button type="button" className="cp-btn" onClick={() => fileInputRef.current?.click()} title="Open a .csd file from your computer">
-                Import
-              </button>
-              <button type="button" className="cp-btn" onClick={exportFile} disabled={!code} title="Download the current CSD">
-                Export
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csd,text/plain"
-                className="cswe-file-input"
-                aria-label="Import CSD file"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = '';
-                  if (file) void importFile(file);
-                }}
-              />
-            </div>
-          </div>
           {loadNotice && (
             <p className="cswe-notice" role="alert">
               {loadNotice}
             </p>
           )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csd,text/plain"
+            className="cswe-file-input"
+            aria-label="Open CSD file"
+            aria-hidden="true"
+            tabIndex={-1}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) void importFile(file);
+            }}
+          />
           <div className="cswe-player">
             <PlayerShell
               ref={playerRef}
-              board="right"
+              board={layout === 'manpage' ? 'bottom' : 'right'}
               editor="open"
               chrome="full"
+              controls={layout === 'manpage' ? 'text' : 'graphic'}
               claimOnLoad={false}
               storageNamespace={namespace ?? 'cswe-embed'}
               title={active ? docLabel(active) : undefined}
               onCodeChange={setCode}
               onEvent={(type, detail) => {
-                if (type === 'cp-error') {
-                  setLoadNotice(String(detail.message ?? ''));
-                  setSidebarOpen(false);
-                }
+                if (type === 'cp-error') setLoadNotice(String(detail.message ?? ''));
+              }}
+              leadingActions={
+                <button
+                  type="button"
+                  className="cp-btn cp-btn--ghost cp-btn--icon cswe-sidebar-toggle-btn"
+                  aria-expanded={sidebarOpen}
+                  aria-controls="cswe-sidebar"
+                  aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+                  title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+                  onClick={() => setSidebarOpen((o) => !o)}
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true" className="cp-icon">
+                    <rect x="1.5" y="2.5" width="13" height="11" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    <path d="M6 2.5v11" stroke="currentColor" strokeWidth="1.4" />
+                  </svg>
+                </button>
+              }
+              fileMenu={{
+                onNew: newDocument,
+                ...(store ? { onSave: openSaveDialog, canSave: !!code } : {}),
+                onOpen: () => fileInputRef.current?.click(),
+                onDownload: exportFile,
               }}
             />
           </div>

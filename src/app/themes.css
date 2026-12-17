@@ -1,0 +1,1136 @@
+/*
+ * Standalone editor themes matching the personal Csound Portfolio page layouts:
+ *   panel   — a 1970s laboratory front panel.
+ *   manpage — a Unix manual page.
+ * Tokens mirror the portfolio's panel.css / manpage.css scoped to the app root.
+ */
+
+/* ================================================================ panel */
+
+.cswe-app[data-layout='panel'] {
+  --panel-led: #e8541e;
+  --panel-led-off: #8d877a;
+  --panel-lcd: #a7b28c;
+  --panel-lcd-text: #1b2214;
+  --panel-screw: #b9b4a6;
+  --panel-cap: #2a2926;
+  --panel-cap-text: #f1eee6;
+  --panel-sans: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --panel-label: 600 11px/1.3 var(--panel-sans);
+
+  --cp-bg: #dcd8cd;
+  --cp-surface: #e8e5dc;
+  --cp-surface-2: #d1ccc0;
+  --cp-border: #aca697;
+  --cp-text: #1f1e1b;
+  --cp-muted: #59554b;
+  --cp-accent: #a8380c;
+  --cp-accent-soft: #f0d6c8;
+  --cp-on-accent: #ffffff;
+  --cp-track: #bdb8aa;
+  --cp-ok: #2f7d32;
+  --cp-warn: #9a5b00;
+  --cp-danger: #b3261e;
+  --lk-white: #f4f2ec;
+  --lk-black: #2a2926;
+  --cp-editor-bg: #f2f0ea;
+  --cp-editor-active-line: #e9e6dd;
+  --cp-editor-selection: #f0d6c8;
+  --cp-syn-keyword: #6b2f8a;
+  --cp-syn-tag: #59554b;
+  --cp-syn-opcode: #1f4f8f;
+  --cp-syn-variable: #7a4f00;
+  --cp-syn-string: #2f6b2f;
+  --cp-syn-number: #a8380c;
+  --cp-syn-comment: #706b60;
+  --cp-syn-operator: #3d3a33;
+  --cp-syn-meta: #a8380c;
+  --cp-syn-meta-bg: transparent;
+  --cp-statusline-bg: var(--panel-lcd);
+  --cp-statusline-text: var(--panel-lcd-text);
+  --cp-cell-on: '▮';
+  --cp-cell-off: '▯';
+  --cp-radius: 3px;
+  --cp-radius-sm: 2px;
+  --cp-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 1px 2px rgb(0 0 0 / 0.12);
+  --cp-font: var(--panel-sans);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cswe-app[data-layout='panel']:not([data-theme='light']) {
+    --panel-led: #ff6a2b;
+    --panel-led-off: #5a564d;
+    --panel-lcd: #10150c;
+    --panel-lcd-text: #b5dc7a;
+    --panel-screw: #4a473f;
+    --panel-cap: #e9e5da;
+    --panel-cap-text: #1b1a17;
+    --cp-bg: #1d1c19;
+    --cp-surface: #262521;
+    --cp-surface-2: #302e29;
+    --cp-border: #46433b;
+    --cp-text: #ebe7dc;
+    --cp-muted: #a8a395;
+    --cp-accent: #ff8a57;
+    --cp-accent-soft: #3d2518;
+    --cp-on-accent: #1d1c19;
+    --cp-track: #46433b;
+    --cp-ok: #7fcf83;
+    --cp-warn: #e8b45a;
+    --cp-danger: #ff7a6b;
+    --lk-white: #e9e5da;
+    --lk-black: #1d1c19;
+    --cp-editor-bg: #1a1916;
+    --cp-editor-active-line: #22211d;
+    --cp-editor-selection: #4a2c1c;
+    --cp-syn-keyword: #d6a8f0;
+    --cp-syn-tag: #a8a395;
+    --cp-syn-opcode: #9cc2ff;
+    --cp-syn-variable: #e8c27a;
+    --cp-syn-string: #9ed69e;
+    --cp-syn-number: #ff9c70;
+    --cp-syn-comment: #8c8775;
+    --cp-syn-operator: #c9c4b6;
+    --cp-syn-meta: #ff9c70;
+    --cp-syn-meta-bg: transparent;
+    --cp-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+    color-scheme: dark;
+  }
+}
+
+.cswe-app[data-layout='panel'][data-theme='dark'] {
+  --panel-led: #ff6a2b;
+  --panel-led-off: #5a564d;
+  --panel-lcd: #10150c;
+  --panel-lcd-text: #b5dc7a;
+  --panel-screw: #4a473f;
+  --panel-cap: #e9e5da;
+  --panel-cap-text: #1b1a17;
+  --cp-bg: #1d1c19;
+  --cp-surface: #262521;
+  --cp-surface-2: #302e29;
+  --cp-border: #46433b;
+  --cp-text: #ebe7dc;
+  --cp-muted: #a8a395;
+  --cp-accent: #ff8a57;
+  --cp-accent-soft: #3d2518;
+  --cp-on-accent: #1d1c19;
+  --cp-track: #46433b;
+  --cp-ok: #7fcf83;
+  --cp-warn: #e8b45a;
+  --cp-danger: #ff7a6b;
+  --lk-white: #e9e5da;
+  --lk-black: #1d1c19;
+  --cp-editor-bg: #1a1916;
+  --cp-editor-active-line: #22211d;
+  --cp-editor-selection: #4a2c1c;
+  --cp-syn-keyword: #d6a8f0;
+  --cp-syn-tag: #a8a395;
+  --cp-syn-opcode: #9cc2ff;
+  --cp-syn-variable: #e8c27a;
+  --cp-syn-string: #9ed69e;
+  --cp-syn-number: #ff9c70;
+  --cp-syn-comment: #8c8775;
+  --cp-syn-operator: #c9c4b6;
+  --cp-syn-meta: #ff9c70;
+  --cp-syn-meta-bg: transparent;
+  --cp-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+.cswe-app[data-layout='panel'] {
+  font-family: var(--panel-sans);
+  background: var(--cp-bg);
+  color: var(--cp-text);
+}
+.cswe-app[data-layout='panel'] .cswe-header {
+  padding: 14px 18px 12px;
+  background: var(--cp-bg);
+  border-bottom: 2px solid var(--cp-text);
+}
+.cswe-app[data-layout='panel'] .cswe-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cswe-app[data-layout='panel'] .cswe-subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='panel'] .cswe-link {
+  font: var(--panel-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cp-text);
+}
+.cswe-app[data-layout='panel'] .cswe-icon-btn {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  color: var(--cp-text);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-shadow);
+}
+.cswe-app[data-layout='panel'] .cswe-layout-switch {
+  gap: 4px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.cswe-app[data-layout='panel'] .cswe-layout-btn {
+  height: 28px;
+  padding: 0 10px;
+  font: var(--panel-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cp-text);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-shadow);
+}
+.cswe-app[data-layout='panel'] .cswe-layout-btn + .cswe-layout-btn {
+  border-left: 1px solid var(--cp-border);
+}
+.cswe-app[data-layout='panel'] .cswe-layout-btn[aria-pressed='true'] {
+  color: var(--panel-cap-text);
+  background: var(--panel-cap);
+  border-color: var(--panel-cap);
+}
+
+.cswe-app[data-layout='panel'] .cswe-sidebar {
+  width: 268px;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.cswe-app[data-layout='panel'] .cswe-section {
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+}
+.cswe-app[data-layout='panel'] .cswe-section__summary {
+  padding: 2px 0;
+  font: var(--panel-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cp-text);
+}
+.cswe-app[data-layout='panel'] .cswe-section__count {
+  font: var(--panel-label);
+  letter-spacing: 0.08em;
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='panel'] .cswe-list {
+  gap: 0;
+}
+.cswe-app[data-layout='panel'] .cswe-list > li + li {
+  border-top: 1px solid var(--cp-border);
+}
+.cswe-app[data-layout='panel'] .cswe-item {
+  position: relative;
+  padding: 7px 2px 7px 16px;
+  border: 0;
+  border-radius: 0;
+}
+.cswe-app[data-layout='panel'] .cswe-item::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 11px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--panel-led-off);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35);
+}
+.cswe-app[data-layout='panel'] .cswe-item.is-active::before {
+  background: var(--panel-led);
+  box-shadow: 0 0 5px var(--panel-led);
+}
+.cswe-app[data-layout='panel'] .cswe-item.is-active,
+.cswe-app[data-layout='panel'] .cswe-saved-file.is-active {
+  background: var(--cp-surface-2);
+  border-color: transparent;
+}
+.cswe-app[data-layout='panel'] .cswe-item__title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cswe-app[data-layout='panel'] .cswe-item__desc {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='panel'] .cswe-tag {
+  font: var(--panel-label);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cp-muted);
+  background: transparent;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+}
+.cswe-app[data-layout='panel'] .cswe-saved-file {
+  gap: 2px;
+  border: 0;
+  border-radius: 0;
+}
+.cswe-app[data-layout='panel'] .cswe-delete {
+  width: 22px;
+  min-height: 22px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+}
+.cswe-app[data-layout='panel'] .cswe-empty {
+  padding: 4px 2px;
+  font-size: 12px;
+}
+
+/* Player: a module plate with four screws. */
+.cswe-app[data-layout='panel'] .cswe-player > .cp-player {
+  position: relative;
+  padding: 14px;
+  background:
+    radial-gradient(circle at 7px 7px, var(--panel-screw) 2.5px, transparent 3px) top left / 14px 14px no-repeat,
+    radial-gradient(circle at 7px 7px, var(--panel-screw) 2.5px, transparent 3px) top right / 14px 14px no-repeat,
+    radial-gradient(circle at 7px 7px, var(--panel-screw) 2.5px, transparent 3px) bottom left / 14px 14px no-repeat,
+    radial-gradient(circle at 7px 7px, var(--panel-screw) 2.5px, transparent 3px) bottom right / 14px 14px no-repeat,
+    var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+}
+.cswe-app[data-layout='panel'] .cp-toolbar {
+  padding: 0 0 10px;
+  background: transparent;
+  border-bottom: 0;
+}
+.cswe-app[data-layout='panel'] .cp-toolbar__name {
+  font: var(--panel-label);
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.cswe-app[data-layout='panel'] .cp-btn,
+.cswe-app[data-layout='panel'] .cp-more__button {
+  height: 28px;
+  font: var(--panel-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cp-text);
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  box-shadow: var(--cp-shadow);
+}
+.cswe-app[data-layout='panel'] .cp-btn:hover:not(:disabled) {
+  background: var(--cp-surface-2);
+}
+.cswe-app[data-layout='panel'] .cp-btn--icon {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+.cswe-app[data-layout='panel'] .cp-btn--ghost[aria-pressed='true'],
+.cswe-app[data-layout='panel'] .cp-more__button[aria-expanded='true'] {
+  color: var(--panel-cap-text);
+  background: var(--panel-cap);
+  border-color: var(--panel-cap);
+}
+.cswe-app[data-layout='panel'] .cp-btn--primary {
+  color: var(--cp-on-accent);
+  background: var(--cp-accent);
+  border-color: var(--cp-accent);
+}
+.cswe-app[data-layout='panel'] .cp-btn--transport {
+  min-width: 84px;
+  color: var(--panel-cap-text);
+  background: var(--panel-cap);
+  border-color: var(--panel-cap);
+}
+.cswe-app[data-layout='panel'] .cp-btn--transport:hover:not(:disabled) {
+  background: var(--panel-cap);
+}
+.cswe-app[data-layout='panel'] .cp-btn--transport .cp-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  fill: transparent;
+  background: var(--panel-led-off);
+}
+.cswe-app[data-layout='panel'] .cp-btn--transport.is-playing {
+  color: var(--panel-cap-text);
+  background: var(--panel-cap);
+  border-color: var(--panel-cap);
+}
+.cswe-app[data-layout='panel'] .cp-btn--transport.is-playing .cp-icon {
+  background: var(--panel-led);
+  box-shadow: 0 0 6px var(--panel-led);
+}
+.cswe-app[data-layout='panel'] .cp-btn--accent-outline {
+  color: var(--cp-accent);
+  border-color: var(--cp-accent);
+  background: var(--cp-bg);
+}
+.cswe-app[data-layout='panel'] .cp-toolbar__separator {
+  height: 24px;
+  background: var(--cp-border);
+}
+.cswe-app[data-layout='panel'] .cp-player__main {
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  overflow: hidden;
+}
+.cswe-app[data-layout='panel'] .cp-player__board {
+  background: var(--cp-surface);
+}
+.cswe-app[data-layout='panel'] .cp-board__section {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.cswe-app[data-layout='panel'] .cp-board__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--panel-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cp-text);
+}
+.cswe-app[data-layout='panel'] .cp-board__title::before,
+.cswe-app[data-layout='panel'] .cp-board__title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--cp-border);
+}
+.cswe-app[data-layout='panel'] .cp-widget__label {
+  font: var(--panel-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cswe-app[data-layout='panel'] .cp-midi-keyboard {
+  --cp-key-white: var(--lk-white);
+  --cp-key-black: var(--lk-black);
+}
+.cswe-app[data-layout='panel'] .cp-knob__body {
+  fill: var(--panel-cap);
+  stroke: none;
+}
+.cswe-app[data-layout='panel'] .cp-knob__pointer {
+  stroke: var(--panel-cap-text);
+}
+.cswe-app[data-layout='panel'] .cp-knob__arc {
+  stroke: var(--panel-led);
+}
+.cswe-app[data-layout='panel'] .cp-statusline {
+  margin-top: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.cswe-app[data-layout='panel'] .cp-statusline .cp-status__dot {
+  display: none;
+}
+.cswe-app[data-layout='panel'] .cp-console {
+  margin-top: 10px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+}
+.cswe-app[data-layout='panel'] .cp-more__panel {
+  border-color: var(--cp-border);
+  background: var(--cp-surface);
+}
+.cswe-app[data-layout='panel'] .cp-more__item {
+  font: var(--panel-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cswe-app[data-layout='panel'] .cswe-dialog {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+}
+.cswe-app[data-layout='panel'] .cswe-dialog__title {
+  font: var(--panel-label);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cswe-app[data-layout='panel'] .cswe-field input {
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-sm);
+}
+.cswe-app[data-layout='panel'] .cswe-toast {
+  background: var(--panel-cap);
+  color: var(--panel-cap-text);
+  border-radius: var(--cp-radius-sm);
+  font: var(--panel-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cswe-app[data-layout='panel'] .cswe-notice {
+  background: var(--cp-surface-2);
+  border: 1px solid var(--cp-danger);
+  border-radius: var(--cp-radius-sm);
+}
+
+/* ============================================================== manpage */
+
+.cswe-app[data-layout='manpage'] {
+  --cp-radius: 0px;
+  --cp-radius-sm: 0px;
+  --cp-shadow: none;
+  --cp-font: var(--cp-mono);
+  --cp-text-xs: 12px;
+  --cp-text-sm: 13px;
+  --cp-text-md: 14px;
+  --cp-editor-font-size: 13.5px;
+  --man-indent: 7ch;
+
+  --cp-bg: #fbfaf5;
+  --cp-surface: #f5f3ec;
+  --cp-surface-2: #ebe8de;
+  --cp-border: #d6d2c6;
+  --cp-text: #171717;
+  --cp-muted: #5c5a55;
+  --cp-accent: #a3271b;
+  --cp-accent-soft: #f4e2dc;
+  --cp-on-accent: #fbfaf5;
+  --cp-track: #d6d2c6;
+  --cp-ok: #2f6f3a;
+  --cp-warn: #8a5a00;
+  --cp-danger: #a3271b;
+  --lk-white: #ffffff;
+  --lk-black: #171717;
+  --lk-pressed: #a3271b;
+  --cp-editor-bg: #fbfaf5;
+  --cp-editor-active-line: #f2efe6;
+  --cp-editor-selection: #f0d9d2;
+  --cp-syn-keyword: #171717;
+  --cp-syn-tag: #5c5a55;
+  --cp-syn-opcode: #171717;
+  --cp-syn-variable: #3a3a3a;
+  --cp-syn-string: #2f6f3a;
+  --cp-syn-number: #a3271b;
+  --cp-syn-comment: #77736b;
+  --cp-syn-operator: #3a3a3a;
+  --cp-syn-meta: #a3271b;
+  --cp-syn-meta-bg: transparent;
+  --cp-statusline-bg: #171717;
+  --cp-statusline-text: #fbfaf5;
+  --cp-cell-on: '#';
+  --cp-cell-off: '-';
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cswe-app[data-layout='manpage']:not([data-theme='light']) {
+    --cp-bg: #141414;
+    --cp-surface: #1a1a1a;
+    --cp-surface-2: #242424;
+    --cp-border: #383838;
+    --cp-text: #d9d9d6;
+    --cp-muted: #9a9893;
+    --cp-accent: #ec8c74;
+    --cp-accent-soft: #3a2420;
+    --cp-on-accent: #141414;
+    --cp-track: #383838;
+    --cp-ok: #8fcf98;
+    --cp-warn: #e5b664;
+    --cp-danger: #ec8c74;
+    --lk-white: #e8e6df;
+    --lk-black: #141414;
+    --lk-pressed: #b23a22;
+    --cp-editor-bg: #141414;
+    --cp-editor-active-line: #1c1c1c;
+    --cp-editor-selection: #4a2c25;
+    --cp-syn-keyword: #f2f2ef;
+    --cp-syn-tag: #9a9893;
+    --cp-syn-opcode: #f2f2ef;
+    --cp-syn-variable: #c4c4c0;
+    --cp-syn-string: #8fcf98;
+    --cp-syn-number: #ec8c74;
+    --cp-syn-comment: #85837e;
+    --cp-syn-operator: #c4c4c0;
+    --cp-syn-meta: #ec8c74;
+    --cp-syn-meta-bg: transparent;
+    --cp-statusline-bg: #d9d9d6;
+    --cp-statusline-text: #141414;
+    color-scheme: dark;
+  }
+}
+
+.cswe-app[data-layout='manpage'][data-theme='dark'] {
+  --cp-bg: #141414;
+  --cp-surface: #1a1a1a;
+  --cp-surface-2: #242424;
+  --cp-border: #383838;
+  --cp-text: #d9d9d6;
+  --cp-muted: #9a9893;
+  --cp-accent: #ec8c74;
+  --cp-accent-soft: #3a2420;
+  --cp-on-accent: #141414;
+  --cp-track: #383838;
+  --cp-ok: #8fcf98;
+  --cp-warn: #e5b664;
+  --cp-danger: #ec8c74;
+  --lk-white: #e8e6df;
+  --lk-black: #141414;
+  --lk-pressed: #b23a22;
+  --cp-editor-bg: #141414;
+  --cp-editor-active-line: #1c1c1c;
+  --cp-editor-selection: #4a2c25;
+  --cp-syn-keyword: #f2f2ef;
+  --cp-syn-tag: #9a9893;
+  --cp-syn-opcode: #f2f2ef;
+  --cp-syn-variable: #c4c4c0;
+  --cp-syn-string: #8fcf98;
+  --cp-syn-number: #ec8c74;
+  --cp-syn-comment: #85837e;
+  --cp-syn-operator: #c4c4c0;
+  --cp-syn-meta: #ec8c74;
+  --cp-syn-meta-bg: transparent;
+  --cp-statusline-bg: #d9d9d6;
+  --cp-statusline-text: #141414;
+  color-scheme: dark;
+}
+
+.cswe-app[data-layout='manpage'] {
+  font-family: var(--cp-mono);
+  background: var(--cp-bg);
+  color: var(--cp-text);
+}
+.cswe-app[data-layout='manpage'] :focus-visible {
+  outline: 1px solid var(--cp-accent);
+  outline-offset: 1px;
+}
+.cswe-app[data-layout='manpage'] ::selection {
+  color: var(--cp-bg);
+  background: var(--cp-accent);
+}
+.cswe-app[data-layout='manpage'] .cswe-header {
+  padding: 18px 20px 4px;
+  background: transparent;
+  border-bottom: 0;
+}
+.cswe-app[data-layout='manpage'] .cswe-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 2ch;
+}
+.cswe-app[data-layout='manpage'] .cswe-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.cswe-app[data-layout='manpage'] .cswe-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cswe-subtitle::before {
+  content: '\2014  ';
+}
+.cswe-app[data-layout='manpage'] .cswe-logo {
+  display: none;
+}
+.cswe-app[data-layout='manpage'] .cswe-header__actions {
+  gap: 2px 2ch;
+}
+.cswe-app[data-layout='manpage'] .cswe-link,
+.cswe-app[data-layout='manpage'] .cswe-icon-btn,
+.cswe-app[data-layout='manpage'] .cswe-layout-btn {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0 2px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cp-accent);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.cswe-app[data-layout='manpage'] .cswe-link::before,
+.cswe-app[data-layout='manpage'] .cswe-icon-btn::before,
+.cswe-app[data-layout='manpage'] .cswe-layout-btn::before {
+  content: '[';
+  content: '[' / '';
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cswe-link::after,
+.cswe-app[data-layout='manpage'] .cswe-icon-btn::after,
+.cswe-app[data-layout='manpage'] .cswe-layout-btn::after {
+  content: ']';
+  content: ']' / '';
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cswe-link:hover,
+.cswe-app[data-layout='manpage'] .cswe-icon-btn:hover,
+.cswe-app[data-layout='manpage'] .cswe-layout-btn:hover {
+  background: none;
+  text-decoration: underline;
+}
+.cswe-app[data-layout='manpage'] .cswe-theme-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.cswe-app[data-layout='manpage'] .cswe-layout-switch {
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.cswe-app[data-layout='manpage'] .cswe-layout-btn + .cswe-layout-btn {
+  border-left: 0;
+  margin-left: 1ch;
+}
+.cswe-app[data-layout='manpage'] .cswe-layout-btn[aria-pressed='true'] {
+  color: var(--cp-bg);
+  background: var(--cp-accent);
+  font-weight: 700;
+}
+.cswe-app[data-layout='manpage'] .cswe-layout-btn[aria-pressed='true']::before,
+.cswe-app[data-layout='manpage'] .cswe-layout-btn[aria-pressed='true']::after {
+  color: inherit;
+}
+
+.cswe-app[data-layout='manpage'] .cswe-body {
+  gap: 20px;
+  padding: 8px 20px 20px;
+}
+.cswe-app[data-layout='manpage'] .cswe-sidebar {
+  width: 268px;
+  gap: 16px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.cswe-app[data-layout='manpage'] .cswe-section {
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.cswe-app[data-layout='manpage'] .cswe-section__summary {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--cp-text);
+}
+.cswe-app[data-layout='manpage'] .cswe-section__summary > span:first-child::before {
+  content: '[+] ';
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  white-space: pre;
+  font-weight: 400;
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cswe-section[open] > .cswe-section__summary > span:first-child::before {
+  content: '[-] ';
+  transform: none;
+}
+.cswe-app[data-layout='manpage'] .cswe-section__count {
+  margin-left: 1ch;
+  font-family: inherit;
+  font-weight: 400;
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cswe-section__count::before {
+  content: '(';
+}
+.cswe-app[data-layout='manpage'] .cswe-section__count::after {
+  content: ')';
+}
+.cswe-app[data-layout='manpage'] .cswe-list {
+  gap: 2px;
+  margin-top: 4px;
+  padding-left: var(--man-indent);
+}
+.cswe-app[data-layout='manpage'] .cswe-list > li + li {
+  border-top: 0;
+}
+.cswe-app[data-layout='manpage'] .cswe-item {
+  display: block;
+  padding: 1px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.cswe-app[data-layout='manpage'] .cswe-item::before {
+  display: none;
+}
+.cswe-app[data-layout='manpage'] .cswe-item:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+.cswe-app[data-layout='manpage'] .cswe-item.is-active,
+.cswe-app[data-layout='manpage'] .cswe-saved-file.is-active {
+  background: transparent;
+  border: 0;
+}
+.cswe-app[data-layout='manpage'] .cswe-item__title {
+  font-size: inherit;
+  font-weight: 700;
+}
+.cswe-app[data-layout='manpage'] .cswe-item.is-active .cswe-item__title {
+  color: var(--cp-accent);
+}
+.cswe-app[data-layout='manpage'] .cswe-item.is-active .cswe-item__title::after {
+  content: '  \2190';
+  font-weight: 400;
+}
+.cswe-app[data-layout='manpage'] .cswe-item__desc {
+  font-size: inherit;
+  line-height: 1.45;
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cswe-item__tags {
+  gap: 1ch;
+}
+.cswe-app[data-layout='manpage'] .cswe-tag {
+  padding: 0;
+  font-size: inherit;
+  color: var(--cp-muted);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.cswe-app[data-layout='manpage'] .cswe-tag::before {
+  content: '#';
+}
+.cswe-app[data-layout='manpage'] .cswe-saved-file {
+  display: flex;
+  align-items: baseline;
+  gap: 1ch;
+  border: 0;
+  border-radius: 0;
+}
+.cswe-app[data-layout='manpage'] .cswe-saved-file .cswe-item {
+  flex: 1;
+  min-width: 0;
+}
+.cswe-app[data-layout='manpage'] .cswe-delete {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--cp-accent);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.cswe-app[data-layout='manpage'] .cswe-empty {
+  padding: 0;
+  font-size: 13px;
+  color: var(--cp-muted);
+}
+
+/* Player: square, flat, commands as [words], text controls. */
+.cswe-app[data-layout='manpage'] .cswe-player > .cp-player {
+  border: 1px solid var(--cp-text);
+  background: var(--cp-bg);
+  border-radius: 0;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar {
+  gap: 2px 1.5ch;
+  padding: 4px 1ch;
+  background: var(--cp-bg);
+  border-bottom: 1px solid var(--cp-border);
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn,
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-more__button {
+  height: 24px;
+  padding: 0 2px;
+  font-family: var(--cp-mono);
+  font-size: var(--cp-text-sm);
+  font-weight: 400;
+  color: var(--cp-text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn::before,
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-more__button::before {
+  content: '[';
+  content: '[' / '';
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn::after,
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-more__button::after {
+  content: ']';
+  content: ']' / '';
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn .cp-icon {
+  display: none;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cswe-sidebar-toggle-btn .cp-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn--icon {
+  width: auto;
+  padding: 0 2px;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn:hover:not(:disabled),
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-more__button:hover:not(:disabled) {
+  background: var(--cp-surface-2);
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn[aria-pressed='true'],
+.cswe-app[data-layout='manpage'] .cp-more__button[aria-expanded='true'] {
+  color: var(--cp-accent);
+  background: transparent;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn--transport {
+  font-weight: 700;
+  color: var(--cp-accent);
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn--transport.is-playing,
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn--transport.is-playing:hover:not(:disabled) {
+  color: var(--cp-bg);
+  background: var(--cp-accent);
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn--transport.is-playing::before,
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn--transport.is-playing::after {
+  color: inherit;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn--transport span {
+  text-transform: lowercase;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar .cp-btn--apply {
+  color: var(--cp-warn);
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar__name {
+  font-family: var(--cp-mono);
+  font-weight: 700;
+}
+.cswe-app[data-layout='manpage'] .cp-toolbar__separator {
+  background: var(--cp-border);
+}
+.cswe-app[data-layout='manpage'] .cp-badge {
+  margin-left: 0.5ch;
+  padding: 0 0.5ch;
+  border-radius: 0;
+}
+.cswe-app[data-layout='manpage'] .cp-more__panel {
+  border: 1px solid var(--cp-text);
+  background: var(--cp-bg);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--cp-mono);
+}
+.cswe-app[data-layout='manpage'] .cp-more__item {
+  font-family: inherit;
+  font-size: inherit;
+  border-radius: 0;
+}
+.cswe-app[data-layout='manpage'] .cp-splitter {
+  background: var(--cp-border);
+}
+.cswe-app[data-layout='manpage'] .cp-player__board {
+  background: var(--cp-bg);
+}
+.cswe-app[data-layout='manpage'] .cp-board__title {
+  font-family: var(--cp-mono);
+  font-weight: 700;
+  color: var(--cp-text);
+}
+.cswe-app[data-layout='manpage'] .cp-board--text .cp-board__title {
+  text-transform: uppercase;
+  letter-spacing: 0;
+  font-size: var(--cp-text-sm);
+}
+.cswe-app[data-layout='manpage'] .cp-console__title {
+  font-family: var(--cp-mono);
+}
+.cswe-app[data-layout='manpage'] .cp-tfader__cells::before {
+  content: '[';
+  content: '[' / '';
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cp-tfader__cells::after {
+  content: ']';
+  content: ']' / '';
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cp-cell::before {
+  opacity: 1;
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cp-cell[data-on='true']::before {
+  color: var(--cp-text);
+}
+.cswe-app[data-layout='manpage'] .cp-statusline {
+  border-top: 0;
+}
+.cswe-app[data-layout='manpage'] .cp-statusline .cp-status__dot {
+  display: none;
+}
+.cswe-app[data-layout='manpage'] .cp-statusline .cp-cell[data-on='true']::before,
+.cswe-app[data-layout='manpage'] .cp-statusline .cp-cell::before {
+  color: inherit;
+}
+.cswe-app[data-layout='manpage'] .cp-midi-keyboard {
+  container-type: inline-size;
+  --cp-black-key: 0.75;
+}
+.cswe-app[data-layout='manpage'] .cp-midi-keyboard__surface {
+  width: max-content;
+  min-width: 0 !important;
+  height: auto;
+  font-family: var(--cp-mono);
+  font-size: min(14px, calc(100cqw / var(--cp-art-cols) / 0.62));
+  background: var(--lk-white);
+}
+.cswe-app[data-layout='manpage'] .cp-midi-art {
+  display: block;
+  margin: 0;
+  font: inherit;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--lk-black);
+  user-select: none;
+}
+.cswe-app[data-layout='manpage'] .cp-midi-art b {
+  font-weight: inherit;
+  color: var(--lk-pressed);
+}
+.cswe-app[data-layout='manpage'] .cp-midi-keyboard__whites,
+.cswe-app[data-layout='manpage'] .cp-midi-keyboard__blacks {
+  position: absolute;
+  top: calc(100% / 7);
+  left: 0.5ch;
+  right: 0.5ch;
+  width: auto;
+}
+.cswe-app[data-layout='manpage'] .cp-midi-keyboard__whites {
+  bottom: calc(100% / 7);
+  height: auto;
+}
+.cswe-app[data-layout='manpage'] .cp-midi-keyboard__blacks {
+  height: calc(300% / 7);
+}
+.cswe-app[data-layout='manpage'] .cp-midi-key--white,
+.cswe-app[data-layout='manpage'] .cp-midi-key--black {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+}
+.cswe-app[data-layout='manpage'] .cp-midi-key--black {
+  height: 100%;
+}
+.cswe-app[data-layout='manpage'] .cp-midi-key__label {
+  display: none;
+}
+.cswe-app[data-layout='manpage'] .cswe-dialog {
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-text);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--cp-mono);
+}
+.cswe-app[data-layout='manpage'] .cswe-dialog__title {
+  font-size: 15px;
+  font-weight: 700;
+}
+.cswe-app[data-layout='manpage'] .cswe-field input {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 0;
+  font-family: inherit;
+}
+.cswe-app[data-layout='manpage'] .cswe-dialog .cp-btn {
+  height: 24px;
+  padding: 0 2px;
+  font-family: inherit;
+  font-size: var(--cp-text-sm);
+  font-weight: 400;
+  color: var(--cp-text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.cswe-app[data-layout='manpage'] .cswe-dialog .cp-btn::before {
+  content: '[';
+  content: '[' / '';
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cswe-dialog .cp-btn::after {
+  content: ']';
+  content: ']' / '';
+  color: var(--cp-muted);
+}
+.cswe-app[data-layout='manpage'] .cswe-dialog .cp-btn--primary {
+  color: var(--cp-accent);
+  font-weight: 700;
+}
+.cswe-app[data-layout='manpage'] .cswe-toast {
+  background: var(--cp-accent);
+  color: var(--cp-bg);
+  border-radius: 0;
+  font-family: var(--cp-mono);
+}
+.cswe-app[data-layout='manpage'] .cswe-notice {
+  background: var(--cp-bg);
+  border: 1px solid var(--cp-accent);
+  border-radius: 0;
+  font-family: var(--cp-mono);
+}
+
+@media (max-width: 900px) {
+  .cswe-app[data-layout='panel'] .cswe-body,
+  .cswe-app[data-layout='manpage'] .cswe-body {
+    padding: 8px;
+  }
+  .cswe-app[data-layout='panel'] .cswe-sidebar,
+  .cswe-app[data-layout='manpage'] .cswe-sidebar {
+    width: min(300px, calc(100% - 16px));
+    padding: 10px;
+    background: var(--cp-bg);
+    border: 1px solid var(--cp-border);
+  }
+}

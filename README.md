@@ -33,6 +33,7 @@ Other scripts:
 - `npm run check:examples` — compiles and runs every `examples/*.csd` with the real Csound WASM (cached in `.cache/`, never committed), checking metadata, widgets, finite output and non-silence.
 - `npm run build:demo` — production static site in `demo-dist/`, served with a relative base so it works at any sub-path (e.g. GitHub Pages `/csound-web-editor/`).
 - `npm run build:lib` — ESM library in `dist/` with types, `style.css`, the emitted `csound-worklet.js` asset and a lazy editor chunk.
+- `npm run check:consumer` — packs the library, builds a small Vite consumer under a nested base path and verifies playback, one WASM request, the emitted worklet and lazy chunk separation (after `npm run build:lib`).
 
 ## Using the library
 
@@ -57,6 +58,8 @@ warmUpEngine();
 ```html
 <csound-player src="synth.csd" board="right" editor="open"></csound-player>
 ```
+
+If you serve this package in a Vite dev server, add `optimizeDeps: { exclude: ['csound-web-editor'] }` to the consumer's Vite config so the emitted worklet file is resolved next to the package's `dist/` directory instead of the pre-bundled dependency cache.
 
 The element accepts `src`, `board` (`right` | `bottom` | `hidden`), `editor` (`open` | `collapsed` | `hidden`), `chrome` (`full` | `minimal`), `controls` (`graphic` | `text`) and `title-text`. Methods: `load(url | { code, title })`, `play()`, `stop()`, `run()`. Events: `cp-ready`, `cp-state`, `cp-error`, `cp-ended`. You can also mount with `createPlayer(container, props)` or render `<PlayerShell>`.
 

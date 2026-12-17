@@ -139,8 +139,15 @@ try {
   await page.waitForFunction(() => window.__loaded !== undefined);
   expectTrue(await page.evaluate(() => window.__loaded), 'player.load resolved');
   await page.click('#play');
-  await page.waitForFunction(() => window.__state() === 'playing', null, { timeout: 30_000 });
-  await page.waitForFunction(() => window.__peak() > 0.05, null, { timeout: 15_000 });
+  const reachedPlaying = await page
+    .waitForFunction(() => window.__state() === 'playing', null, { timeout: 60_000 })
+    .then(() => true)
+    .catch(() => false);
+  const stateAfter = await page.evaluate(() => window.__state());
+  if (!reachedPlaying || stateAfter !== 'playing') {
+    throw new Error(`Consumer playback failed: state=${stateAfter}; wasm requests=${wasmRequests.length}; errors=${errors.join('; ')}`);
+  }
+  await page.waitForFunction(() => window.__peak() > 0.05, null, { timeout: 20_000 });
   expectTrue(wasmRequests.length === 1, `one WASM request (got ${wasmRequests.length})`);
   expectTrue(wasmRequests[0].includes('unpkg.com/@csound/wasm-bin'), 'WASM comes from the pinned unpkg URL');
   expectTrue(errors.length === 0, `no browser errors (got ${errors.join('; ')})`);

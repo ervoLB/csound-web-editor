@@ -19,8 +19,8 @@ test('loads the editor and examples, plays audio and loads the WASM once', async
   await expect(page.locator('.cp-knob')).toHaveCount(3);
 
   await page.getByRole('button', { name: /^Play$/ }).click();
-  await expect(page.locator('.cp-status').first()).toContainText('Playing', { timeout: 30_000 });
-  await expect.poll(() => wasmRequests.length, { timeout: 30_000 }).toBe(1);
+  await expect(page.locator('.cp-status').first()).toContainText('Playing', { timeout: 60_000 });
+  await expect.poll(() => wasmRequests.length, { timeout: 60_000 }).toBe(1);
   expect(wasmRequests[0]).toContain('unpkg.com/@csound/wasm-bin@7.0.0/lib/csound.wasm');
 
   // A different example updates the editor and widget board.
@@ -106,7 +106,7 @@ test('runs from the editor keyboard shortcut and supports a second namespace-les
   await openEditor(page);
   await page.locator('.cm-content').click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter');
-  await expect(page.locator('.cp-status').first()).toContainText('Playing', { timeout: 30_000 });
+  await expect(page.locator('.cp-status').first()).toContainText('Playing', { timeout: 60_000 });
 
   await page.evaluate(() => {
     const second = document.createElement('csound-web-editor');

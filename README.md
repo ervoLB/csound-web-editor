@@ -39,7 +39,7 @@ Other scripts:
 The package is published as a build artifact attached to GitHub Releases (and can be published to npm later without code changes). Install a release tarball or use the repo directly:
 
 ```bash
-npm install https://github.com/ervoLB/csound-web-editor/releases/download/v0.1.0/csound-web-editor-0.1.0.tgz
+npm install https://github.com/ervoLB/csound-web-editor/releases/download/v0.1.1/csound-web-editor-0.1.1.tgz
 ```
 
 ### `<csound-player>` (portfolio-style player)

@@ -1,6 +1,6 @@
 {
   "name": "csound-web-editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A fast Csound code editor for the browser, with examples, widgets and a reusable web component.",
   "license": "MIT",
   "type": "module",

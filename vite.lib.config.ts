@@ -23,6 +23,12 @@ function emitWorklet(): Plugin {
         fileName: 'csoundRelease.json',
         source: readFileSync(resolve(__dirname, 'src/player/engine/csoundRelease.json'), 'utf8'),
       });
+      // Ambient types for the plain-JS worklet module (not emitted by tsc).
+      this.emitFile({
+        type: 'asset',
+        fileName: 'player/engine/csound-worklet.d.ts',
+        source: readFileSync(resolve(__dirname, 'src/player/engine/csound-worklet.d.ts'), 'utf8'),
+      });
     },
   };
 }

@@ -24,13 +24,13 @@ jobs:
           path: .cache/csound
           key: csound-${{ hashFiles('src/player/engine/csoundRelease.json') }}
       - run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
       - run: npm run check
       - run: npm run build:lib
       - name: Check the packed tarball in a consumer app
         run: npm run check:consumer
       - name: Build the demo
         run: npm run build:demo
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
       - name: Browser tests
         run: npm run test:e2e

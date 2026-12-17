@@ -35,4 +35,9 @@ jobs:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Csound Web Editor $TAG" --generate-notes
-          gh release upload "$TAG" csound-web-editor-*.tgz --clobber
+          TGZ=$(ls csound-web-editor-*.tgz)
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "$TGZ"; then
+            echo "Release asset $TGZ already exists; keeping it (do not re-pack a published version)."
+          else
+            gh release upload "$TAG" "$TGZ"
+          fi

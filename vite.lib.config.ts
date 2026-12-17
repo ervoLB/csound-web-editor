@@ -18,6 +18,11 @@ function emitWorklet(): Plugin {
         fileName: 'csound-worklet.js',
         source: readFileSync(resolve(__dirname, 'src/player/engine/csound-worklet.js'), 'utf8'),
       });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'csoundRelease.json',
+        source: readFileSync(resolve(__dirname, 'src/player/engine/csoundRelease.json'), 'utf8'),
+      });
     },
   };
 }
